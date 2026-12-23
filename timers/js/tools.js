@@ -190,16 +190,19 @@ function createTimer(config) {
   }
 
   if (minutesInput) {
-    minutesInput.addEventListener("focus", () => {
-      minutesInput.select();
-    });
     minutesInput.addEventListener("input", () => {
       if (isRunning) return;
-      const digits = minutesInput.value.replace(/\D/g, "").slice(0, 3);
-      if (minutesInput.value !== digits) minutesInput.value = digits;
+      const caret = minutesInput.selectionStart;
+      const original = minutesInput.value;
+      const digits = original.replace(/\D/g, "").slice(0, 3);
+      if (original !== digits) {
+        minutesInput.value = digits;
+        const nextCaret = Math.max(0, (caret ?? digits.length) - (original.length - digits.length));
+        minutesInput.setSelectionRange(nextCaret, nextCaret);
+      }
+      if (digits === "") return;
       setDuration({ commit: false });
     });
-    minutesInput.addEventListener("change", () => setDuration({ commit: true }));
     minutesInput.addEventListener("blur", () => setDuration({ commit: true }));
   }
   btnStart.addEventListener("click", start);
