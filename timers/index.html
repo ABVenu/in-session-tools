@@ -27,7 +27,7 @@
         <div class="timer-panel">
           <div class="timer-setup">
             <label for="quizMinutesInput">Duration</label>
-            <input type="number" id="quizMinutesInput" min="1" max="120" value="5" aria-label="Quiz minutes">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="quizMinutesInput" value="5" maxlength="3" enterkeyhint="done" autocomplete="off" aria-label="Quiz minutes">
             <label>minutes</label>
           </div>
 
@@ -71,7 +71,7 @@
         <div class="timer-panel">
           <div class="timer-setup">
             <label for="breakMinutesInput">Duration</label>
-            <input type="number" id="breakMinutesInput" min="1" max="120" value="5" aria-label="Break minutes">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="breakMinutesInput" value="5" maxlength="3" enterkeyhint="done" autocomplete="off" aria-label="Break minutes">
             <label>minutes</label>
           </div>
 

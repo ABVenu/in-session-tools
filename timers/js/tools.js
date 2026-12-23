@@ -69,11 +69,23 @@ function createTimer(config) {
   let isRunning = false;
   let isPaused = false;
 
-  function setDuration() {
+  function parseMinutes(raw) {
+    const digits = String(raw ?? "").replace(/\D/g, "");
+    if (digits === "") return null;
+    return Math.max(1, Math.min(120, parseInt(digits, 10)));
+  }
+
+  function setDuration({ commit = true } = {}) {
     if (minutesInput) {
-      const mins = Math.max(1, Math.min(120, parseInt(minutesInput.value, 10) || defaultMinutes));
-      minutesInput.value = mins;
-      totalSeconds = mins * 60;
+      const mins = parseMinutes(minutesInput.value);
+      if (mins == null) {
+        if (!commit) return;
+        minutesInput.value = String(defaultMinutes);
+        totalSeconds = defaultMinutes * 60;
+      } else {
+        if (commit) minutesInput.value = String(mins);
+        totalSeconds = mins * 60;
+      }
     } else {
       totalSeconds = defaultMinutes * 60;
     }
@@ -178,10 +190,17 @@ function createTimer(config) {
   }
 
   if (minutesInput) {
-    minutesInput.addEventListener("change", setDuration);
-    minutesInput.addEventListener("input", () => {
-      if (!isRunning) setDuration();
+    minutesInput.addEventListener("focus", () => {
+      minutesInput.select();
     });
+    minutesInput.addEventListener("input", () => {
+      if (isRunning) return;
+      const digits = minutesInput.value.replace(/\D/g, "").slice(0, 3);
+      if (minutesInput.value !== digits) minutesInput.value = digits;
+      setDuration({ commit: false });
+    });
+    minutesInput.addEventListener("change", () => setDuration({ commit: true }));
+    minutesInput.addEventListener("blur", () => setDuration({ commit: true }));
   }
   btnStart.addEventListener("click", start);
   btnPause.addEventListener("click", pause);
